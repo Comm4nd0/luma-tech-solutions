@@ -39,3 +39,12 @@ class SitemapFeedTests(TestCase):
         resp = self.client.get("/robots.txt")
         self.assertEqual(resp.status_code, 200)
         self.assertIn("text/plain", resp["Content-Type"])
+
+    def test_app_ads_txt(self):
+        resp = self.client.get("/app-ads.txt")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("text/plain", resp["Content-Type"])
+        self.assertEqual(
+            resp.content.decode(),
+            "google.com, pub-5129278372745402, DIRECT, f08c47fec0942fa0\n",
+        )
