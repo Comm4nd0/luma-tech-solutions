@@ -29,5 +29,14 @@ urlpatterns = [
         ),
         name="robots",
     ),
+    # AdMob's crawler reads app-ads.txt from the root domain, even though the
+    # Real Ad Games listing names the realadgames. subdomain as its website.
+    path(
+        "app-ads.txt",
+        TemplateView.as_view(
+            template_name="app-ads.txt", content_type="text/plain"
+        ),
+        name="app_ads",
+    ),
     path("", include("core.urls")),
 ]
