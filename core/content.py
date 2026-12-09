@@ -323,7 +323,7 @@ CASE_STUDIES = [
                 "The brief was blunt: the site manager was spending chunks of "
                 "every Friday arguing about who was on site, when, and for how "
                 "long. Sub-contractor invoices claimed days the gate log "
-                "didn't show; the gate log was a clipboard in a portacabin "
+                "didn't show; the gate log was a clipboard in the site office "
                 "that got filled in when someone remembered. Materials had "
                 "started disappearing from the yard, and the compound had "
                 "been walked twice out of hours in the month before we were "
@@ -1727,7 +1727,7 @@ PAGE_LASTMOD = {
     "privacy": "2026-09-30",
     "case_study:chiltern-view": "2026-09-30",
     "case_study:for-sale-by-owner": "2026-09-30",
-    "case_study:chiltern-yard-anpr": "2026-09-30",
+    "case_study:chiltern-yard-anpr": "2026-12-09",
     "case_study:littlewick-house": "2026-09-30",
     "case_study:paws-4-thought-dogs": "2026-09-30",
     "case_study:paws-4-thought-dogs-app": "2026-09-30",
