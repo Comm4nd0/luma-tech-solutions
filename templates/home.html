@@ -6,14 +6,13 @@
     <div class="hero-split">
       <div>
         <p class="eyebrow">Home technology in the Thames Valley</p>
-        <h1>Wi-Fi that actually reaches every room.</h1>
+        <h1>Wi-Fi, CCTV and smart homes that just work.</h1>
         <p class="lede">Reliable Wi-Fi, carefully placed CCTV and smart-home systems you can use with confidence. Surveyed, installed and supported by Marco, your local engineer based in {{ SITE_BASE_TOWN }}.</p>
         <div class="cta-row">
           <a href="{% url 'quote' %}?source=home-hero" class="btn btn-primary plausible-event-name=Home+Survey+Click">Request a free survey</a>
           {% if SITE_PHONE %}<a href="tel:{{ SITE_PHONE_E164 }}" class="btn btn-ghost plausible-event-name=Call+Click">{% include 'partials/_icons.html' with name='phone' %} Call Marco</a>{% endif %}
         </div>
         {% include 'partials/_trust_strip.html' %}
-        <p class="field-help muted">Free surveys are for new installations. Diagnostic visits are separately priced, with the fee agreed before booking.</p>
         <p class="muted">Already have a system that needs fixing? <a href="{% url 'service_automation' %}">Smart-home setup and troubleshooting</a>.</p>
       </div>
       <div class="hero-illustration">

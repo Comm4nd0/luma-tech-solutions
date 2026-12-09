@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import uuid
 import urllib.parse
 import urllib.request
@@ -274,6 +275,95 @@ def send_quote_notification(quote_req, *, delayed=False):
     return sent
 
 
+_PLAIN_NAME_RE = re.compile(r"[^\W\d_]+(?:[-'][^\W\d_]+)*")
+
+
+def _greeting_name(name):
+    """A first name safe to put in an email to an unverified address.
+
+    The confirmation goes to whatever address was typed into the form, so it
+    must not carry attacker-chosen text to a third party. Anything that isn't
+    a short, plain first name is dropped.
+    """
+    first = (name or "").strip().split(" ")[0]
+    if len(first) <= 30 and _PLAIN_NAME_RE.fullmatch(first):
+        return first
+    return ""
+
+
+def send_enquirer_confirmation(enquiry):
+    """Acknowledge a contact or quote enquiry to the person who sent it.
+
+    Sent once, straight after the enquiry is saved. Never sent for suspected
+    spam, never retried, and it echoes nothing from the form beyond a
+    validated first name. Returns True if sent.
+    """
+    if enquiry.suspected_spam:
+        return False
+    name = _greeting_name(enquiry.name)
+    lines = [
+        f"Hi {name}," if name else "Hello,",
+        "",
+        f"Thanks for getting in touch with {settings.SITE_NAME}. Your enquiry "
+        "has reached me and I'll reply personally within one working day.",
+        "",
+        "What happens next:",
+        "1. I'll reply to talk through what you need.",
+        "2. For a new installation we arrange a free quotation survey. For a "
+        "fault on an existing system, a diagnostic visit is priced and agreed "
+        "before booking.",
+        "3. You get a fixed written price covering equipment, cabling and "
+        "labour, with VAT clearly shown. You decide whether to go ahead.",
+        "",
+        "It helps if you can reply to this email with a couple of photos: the "
+        "rooms or areas involved, and any equipment you already have "
+        "(router, cameras, thermostats or hubs).",
+        "",
+    ]
+    if settings.SITE_BOOKING_URL:
+        lines += [f"Book a call at a time that suits you: {settings.SITE_BOOKING_URL}", ""]
+    reach = []
+    if settings.SITE_PHONE:
+        reach.append(f"call {settings.SITE_PHONE}")
+    if settings.SITE_WHATSAPP_E164:
+        reach.append(f"WhatsApp https://wa.me/{settings.SITE_WHATSAPP_E164.lstrip('+')}")
+    if reach:
+        lines += [f"Need to reach me sooner? You can {' or '.join(reach)}.", ""]
+    lines += [
+        "Marco Baldanza",
+        settings.SITE_NAME,
+        settings.SITE_URL,
+        "",
+        "You're receiving this because an enquiry was sent from our website "
+        "using this email address. If that wasn't you, ignore this message "
+        "and nothing further will be sent.",
+    ]
+    return _notify(
+        subject=f"We've received your enquiry — {settings.SITE_NAME}",
+        body="\n".join(lines),
+        recipient=enquiry.email,
+        reply_to=[settings.SITE_EMAIL],
+    )
+
+
+def _handle_enquiry(request, form, *, label, notify):
+    """Save an enquiry, email it to us, then acknowledge it to the sender."""
+    enquiry = _save_enquiry(request, form, label=label)
+    notify(enquiry)
+    send_enquirer_confirmation(enquiry)
+    return enquiry
+
+
+def _testimonial_for(*, service=None, case_slug=None):
+    """The testimonial tagged for a service page or case study, if any."""
+    for t in TESTIMONIALS:
+        if service and service in t.get("services", ()):
+            return t
+        if case_slug and t.get("case_slug") == case_slug:
+            return t
+    return None
+
+
 def _save_enquiry(request, form, *, label):
     """Save a valid enquiry, flagged if it failed the spam check.
 
@@ -386,6 +476,7 @@ def _render_service_page(request, key, **extra):
     )
     if page.get("faqs"):
         ctx["faqs"] = page["faqs"]
+    ctx["testimonial"] = _testimonial_for(service=key)
     ctx["home_offer"] = next((offer for offer in HOME_SERVICES if offer["url_name"] == page["url_name"]), None)
     return render(request, page["template"], ctx)
 
@@ -442,6 +533,7 @@ def _render_thanks_page(request, key, **extra):
             active=page["active"],
             page_title=page["page_title"],
             page_description=page["page_description"],
+            featured_case=_featured_case(),
             **extra,
         ),
     )
@@ -608,6 +700,7 @@ def case_study(request, slug):
             ],
             case=case,
             related=related,
+            testimonial=_testimonial_for(case_slug=slug),
         ),
     )
 
@@ -704,7 +797,7 @@ def contact(request):
     if request.method == "POST":
         form = ContactForm(request.POST)
         if not _rate_limited(request, form, bucket="contact") and form.is_valid():
-            send_contact_notification(_save_enquiry(request, form, label="contact"))
+            _handle_enquiry(request, form, label="contact", notify=send_contact_notification)
             messages.success(request, "Thanks — we'll be in touch shortly.")
             return redirect(reverse("contact_thanks"))
     else:
@@ -754,6 +847,10 @@ def contact(request):
                 "across Marlow, Maidenhead, Henley and the Thames Valley."
             ),
             form=form,
+            form_testimonial=TESTIMONIALS[0],
+            show_contact_details=form.is_bound or any(
+                form.initial.get(key) for key in ("service", "audience")
+            ),
         ),
     )
 
@@ -987,7 +1084,7 @@ def quote(request):
     if request.method == "POST":
         form = QuoteRequestForm(request.POST)
         if not _rate_limited(request, form, bucket="quote") and form.is_valid():
-            send_quote_notification(_save_enquiry(request, form, label="quote"))
+            _handle_enquiry(request, form, label="quote", notify=send_quote_notification)
             messages.success(request, "Thanks — we'll be in touch shortly.")
             return redirect(reverse("quote_thanks"))
     else:
@@ -1028,6 +1125,7 @@ def quote(request):
                 ("Get a quote", "quote"),
             ),
             form=form,
+            form_testimonial=TESTIMONIALS[0],
             show_other_services=form.is_bound or any(value not in ("networking", "security", "automation") for value in form.initial.get("services", [])),
             show_project_details=form.is_bound or "property_type" in form.initial,
         ),

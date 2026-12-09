@@ -1,0 +1,31 @@
+{% comment %}
+What an enquirer can do while they wait for a reply. Shared by the contact
+and quote thanks pages. `featured_case` comes from _render_thanks_page.
+{% endcomment %}
+<section class="tight">
+  <div class="container">
+    <div class="grid grid-3">
+      {% if SITE_WHATSAPP_E164 %}
+      <div class="card">
+        <h2>Send Marco some photos</h2>
+        <p>A few pictures of the rooms or areas involved, and any equipment you already have, make the first conversation much more useful.</p>
+        <a href="https://wa.me/{{ SITE_WHATSAPP_E164|cut:'+' }}?text={{ "Hi Marco, I've just sent an enquiry through the website. Here are some photos of the property and equipment."|urlencode }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm plausible-event-name=Thanks+WhatsApp+Click">Send photos on WhatsApp</a>
+      </div>
+      {% endif %}
+      <div class="card">
+        <h2>Prefer to talk now?</h2>
+        <p>Marco answers enquiries himself. If it's easier to explain by phone, call during working hours, Monday to Friday, 8am–5pm.</p>
+        <div class="row-actions">
+          {% if SITE_BOOKING_URL %}<a href="{{ SITE_BOOKING_URL }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm plausible-event-name=Book+Call+Click">Book a 15-minute call</a>{% endif %}
+          {% if SITE_PHONE %}<a href="tel:{{ SITE_PHONE_E164 }}" class="btn btn-ghost btn-sm plausible-event-name=Call+Click">{% include 'partials/_icons.html' with name='phone' %} {{ SITE_PHONE }}</a>{% endif %}
+        </div>
+      </div>
+      <div class="card">
+        <h2>See how a project runs</h2>
+        {% if featured_case %}<p>{{ featured_case.outcome }}</p>
+        <p><a href="{% url 'case_study' featured_case.slug %}">Read the {{ featured_case.title }} story →</a></p>{% endif %}
+        {% if SITE_GOOGLE_BUSINESS_URL %}<p><a href="{{ SITE_GOOGLE_BUSINESS_URL }}" target="_blank" rel="noopener" class="plausible-event-name=Google+Reviews+Read">Read our reviews on Google →</a></p>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>

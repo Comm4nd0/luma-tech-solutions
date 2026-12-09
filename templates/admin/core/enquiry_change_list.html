@@ -3,6 +3,9 @@
 {% if undelivered_enquiries %}
 <ul class="messagelist"><li class="error">{{ undelivered_enquiries }} new enquir{{ undelivered_enquiries|pluralize:"y,ies" }} here never reached your inbox. Filter by "notified: No" to see {{ undelivered_enquiries|pluralize:"it,them" }}. Sending is retried every 15 minutes for 7 days.</li></ul>
 {% endif %}
+{% if reply_overdue %}
+<ul class="messagelist"><li class="warning">{{ reply_overdue }} new enquir{{ reply_overdue|pluralize:"y has,ies have" }} waited more than one working day for a first reply. <a href="?follow_up=reply">Show {{ reply_overdue|pluralize:"it,them" }}</a>. Move an enquiry on from "New enquiry" once you have replied.</li></ul>
+{% endif %}
 {% if lead_summary %}
 <div class="module">
   <h2>Enquiry progress — current filters</h2>

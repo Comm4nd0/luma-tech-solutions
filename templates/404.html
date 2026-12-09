@@ -13,8 +13,9 @@
       stare at a stack trace — here's where most people are heading.
     </p>
     <div class="cta-row">
-      <a href="{% url 'home' %}" class="btn btn-primary">Back to home {% include 'partials/_icons.html' with name='arrow' %}</a>
-      <a href="{% url 'contact' %}" class="btn btn-ghost">Get in touch</a>
+      <a href="{% url 'quote' %}?source=404" class="btn btn-primary">Request a free survey</a>
+      <a href="{% url 'home' %}" class="btn btn-ghost">Back to home {% include 'partials/_icons.html' with name='arrow' %}</a>
+      <a href="{% url 'contact' %}?source=404" class="btn btn-ghost">Get in touch</a>
     </div>
   </div>
 </section>

@@ -10,13 +10,12 @@
     <span class="eyebrow"><span class="dot"></span>Contact</span>
     <h1>Got a quick question? Send it over.</h1>
     <p class="lede">
-      For a free site survey and fixed-price quote, the <a href="{% url 'quote' %}">Request a free survey</a>
-      form is the fastest route — it gives us enough detail to come back
-      with something useful. Otherwise, drop a few sentences below and
-      we'll reply within one working day. <strong>Marco replies directly</strong>
-      — no callbacks from sales people. Based in Marlow, covering
-      Maidenhead, Henley, Beaconsfield and the rest of the Thames Valley.
+      Write a few sentences below and <strong>Marco replies directly</strong>
+      within one working day — no callbacks from sales people. Based in
+      Marlow, covering Maidenhead, Henley, Beaconsfield and the rest of the
+      Thames Valley.
     </p>
+    <p class="muted">Already know you want a new installation priced? <a href="{% url 'quote' %}?source=contact-lede">Request a free survey</a> instead.</p>
     {% include 'partials/_trust_strip.html' %}
   </div>
 </section>
@@ -52,29 +51,11 @@
             </div>
           </div>
 
-          <div class="row two">
-            <div>
-              <label for="{{ form.phone.id_for_label }}">Phone (optional)</label>
-              {{ form.phone }}
-              {% include 'partials/_field_errors.html' with field=form.phone %}
-            </div>
-            <div>
-              <label for="{{ form.service.id_for_label }}">Interested in</label>
-              {{ form.service }}
-              {% include 'partials/_field_errors.html' with field=form.service %}
-            </div>
+          <div>
+            <label for="{{ form.phone.id_for_label }}">Phone (optional, for a faster reply)</label>
+            {{ form.phone }}
+            {% include 'partials/_field_errors.html' with field=form.phone %}
           </div>
-
-          <fieldset class="field-group">
-            <legend>For your home or business?</legend>
-            <div class="audience-toggle audience-toggle-form">
-              {% for radio in form.audience %}
-                {{ radio.tag }}
-                <label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
-              {% endfor %}
-            </div>
-            {% include 'partials/_field_errors.html' with field=form.audience %}
-          </fieldset>
 
           <div>
             <label for="{{ form.message.id_for_label }}">What can we help with?</label>
@@ -82,7 +63,33 @@
             {% include 'partials/_field_errors.html' with field=form.message %}
           </div>
 
-          <div><label for="{{ form.referral.id_for_label }}">How did you hear about us? (optional)</label>{{ form.referral }}<p id="{{ form.referral.auto_id }}_helptext" class="muted field-help">{{ form.referral.help_text }}</p>{% include 'partials/_field_errors.html' with field=form.referral %}</div>
+          {% comment %}
+          Everything below is optional, so it stays folded away for a quick
+          question. It opens by itself when a link preselected a service or
+          audience (?service=, ?audience=) or the form came back with errors.
+          {% endcomment %}
+          <details class="form-details" {% if show_contact_details %}open{% endif %}>
+            <summary>Add more detail (optional)</summary>
+            <div>
+              <label for="{{ form.service.id_for_label }}">Interested in</label>
+              {{ form.service }}
+              {% include 'partials/_field_errors.html' with field=form.service %}
+            </div>
+
+            <fieldset class="field-group">
+              <legend>For your home or business?</legend>
+              <div class="audience-toggle audience-toggle-form">
+                {% for radio in form.audience %}
+                  {{ radio.tag }}
+                  <label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                {% endfor %}
+              </div>
+              {% include 'partials/_field_errors.html' with field=form.audience %}
+            </fieldset>
+
+            <div><label for="{{ form.referral.id_for_label }}">How did you hear about us? (optional)</label>{{ form.referral }}<p id="{{ form.referral.auto_id }}_helptext" class="muted field-help">{{ form.referral.help_text }}</p>{% include 'partials/_field_errors.html' with field=form.referral %}</div>
+          </details>
+
           <div class="row-actions">
             <button type="submit" class="btn btn-primary plausible-event-name=Contact+Submit">Send enquiry {% include 'partials/_icons.html' with name='arrow' %}</button>
             <a href="mailto:{{ SITE_EMAIL }}" class="btn btn-ghost">Or email us directly</a>
@@ -99,6 +106,7 @@
       </div>
 
       <aside class="contact-info fade-in">
+        {% include 'partials/_testimonial.html' with t=form_testimonial %}
         <h2 style="font-size:1.25rem;">Other ways to reach us</h2>
 
         {% if SITE_WHATSAPP_E164 %}

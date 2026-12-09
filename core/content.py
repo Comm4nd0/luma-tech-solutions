@@ -49,6 +49,10 @@ PILLARS = [
 ]
 
 
+# "typical_prices" is optional: a list of {"label": ..., "price": ...} rows
+# ("Three-bedroom home, two access points", "from £X inc. VAT") rendered under
+# "How we price your project" on the matching service page. Leave it out until
+# there are real figures from completed jobs to publish.
 HOME_SERVICES = [
     {
         "title": "Reliable Wi-Fi throughout your home",
@@ -71,10 +75,15 @@ HOME_SERVICES = [
 ]
 
 
+# "services" lists the SERVICE_PAGES keys a testimonial is shown on (the
+# first match wins); "case_slug" ties it to its own case study. Only tag a
+# testimonial with a service the client actually bought.
 TESTIMONIALS = [
     {
         "name": "Helen R.",
         "role": "Owner, Chiltern View",
+        "services": ["networking", "automation"],
+        "case_slug": "chiltern-view",
         "rating": 5,
         "quote": (
             "Marco redesigned our Wi-Fi and built a full smart home setup. "
@@ -84,6 +93,8 @@ TESTIMONIALS = [
     {
         "name": "James T.",
         "role": "Co-founder, For Sale By Owner",
+        "services": ["development"],
+        "case_slug": "for-sale-by-owner",
         "rating": 5,
         "quote": (
             "Luma Tech delivered our mobile app on time and on budget. "
@@ -93,6 +104,8 @@ TESTIMONIALS = [
     {
         "name": "Claire M.",
         "role": "Paws 4 Thought Dogs",
+        "services": ["support"],
+        "case_slug": "paws-4-thought-dogs",
         "rating": 5,
         "quote": (
             "Beautiful website, fast turnaround, and ongoing support. "
@@ -293,6 +306,8 @@ CASE_STUDIES = [
         "title": "Chiltern Yard, Maidenhead — ANPR & site CCTV",
         "tag": "Construction · ANPR",
         "illustration": "security",
+        # Preselected on the quote form; defaults to "illustration".
+        "quote_service": "site_security",
         "summary": (
             "A working builder's compound in Maidenhead — 0.8 acres, "
             "gated entrance, mixed sub-contractor traffic across a "
@@ -1702,37 +1717,38 @@ def area_is_draft(page):
 # content. Stamping every page with one shared date is what makes lastmod
 # worthless — Google learns the field carries no information and ignores it.
 PAGE_LASTMOD = {
-    # Local-SEO overhaul: retitled, relinked, security hub split out.
-    "home": "2026-09-30",
-    "service_security": "2026-09-30",
-    "service_cctv": "2026-09-30",
-    "service_access_control": "2026-09-30",
-    "service_alarms": "2026-09-30",
-    "service_networking": "2026-09-30",
-    "service_automation": "2026-09-30",
-    "service_ai_cameras": "2026-09-30",
-    "service_support": "2026-09-30",
-    "service_development": "2026-09-30",
-    "areas": "2026-08-15",
-    "area_marlow": "2026-09-30",
-    "area_maidenhead": "2026-09-30",
-    "area_henley": "2026-09-30",
-    "area_beaconsfield": "2026-09-30",
-    "area_high_wycombe": "2026-09-30",
-    "portfolio": "2026-09-30",
-    "quote": "2026-09-30",
-    "contact": "2026-09-30",
-    "about": "2026-09-30",
+    # Conversion pass: hero CTAs, client proof, simpler forms, stock photos out.
+    "services": "2026-11-10",
+    "home": "2026-11-10",
+    "service_security": "2026-11-10",
+    "service_cctv": "2026-11-10",
+    "service_access_control": "2026-11-10",
+    "service_alarms": "2026-11-10",
+    "service_networking": "2026-11-10",
+    "service_automation": "2026-11-10",
+    "service_ai_cameras": "2026-11-10",
+    "service_support": "2026-11-10",
+    "service_development": "2026-11-10",
+    "areas": "2026-11-10",
+    "area_marlow": "2026-11-10",
+    "area_maidenhead": "2026-11-10",
+    "area_henley": "2026-11-10",
+    "area_beaconsfield": "2026-11-10",
+    "area_high_wycombe": "2026-11-10",
+    "portfolio": "2026-11-10",
+    "quote": "2026-11-10",
+    "contact": "2026-11-10",
+    "about": "2026-11-10",
     "partners": "2026-09-30",
     "privacy": "2026-09-30",
-    "case_study:chiltern-view": "2026-09-30",
-    "case_study:for-sale-by-owner": "2026-09-30",
+    "case_study:chiltern-view": "2026-11-10",
+    "case_study:for-sale-by-owner": "2026-11-10",
     "case_study:chiltern-yard-anpr": "2026-12-09",
-    "case_study:littlewick-house": "2026-09-30",
-    "case_study:paws-4-thought-dogs": "2026-09-30",
-    "case_study:paws-4-thought-dogs-app": "2026-09-30",
-    "case_study:mojo-and-co": "2026-09-30",
-    "case_study:global-news-map": "2026-09-30",
+    "case_study:littlewick-house": "2026-11-10",
+    "case_study:paws-4-thought-dogs": "2026-11-10",
+    "case_study:paws-4-thought-dogs-app": "2026-11-10",
+    "case_study:mojo-and-co": "2026-11-10",
+    "case_study:global-news-map": "2026-11-10",
 }
 
 

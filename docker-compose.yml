@@ -8,6 +8,8 @@ x-app-environment: &app-environment
   SITE_URL: "${SITE_URL:-https://lumatechsolutions.co.uk}"
   SITE_FOUNDER_PHOTO: "${SITE_FOUNDER_PHOTO:-}"
   SITE_VAT_NUMBER: "${SITE_VAT_NUMBER:-}"
+  SITE_BOOKING_URL: "${SITE_BOOKING_URL:-}"
+  SITE_GOOGLE_REVIEW_COUNT: "${SITE_GOOGLE_REVIEW_COUNT:-}"
   SITE_EMAIL: "${SITE_EMAIL:-hello@lumatechsolutions.co.uk}"
   SITE_PHONE: "${SITE_PHONE:-07500 776311}"
   SITE_PHONE_E164: "${SITE_PHONE_E164:-+447500776311}"

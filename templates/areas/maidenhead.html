@@ -20,9 +20,10 @@
           mesh kit. We engineer wired, business-grade networks that just
           work, from the loft to the bottom of the garden.
         </p>
+        {% include 'partials/_hero_cta.html' with hero_source=area_source %}
       </div>
       <div class="hero-illustration">
-        <div class="hero-photo" style="background-image:url('https://images.pexels.com/photos/8583638/pexels-photo-8583638.jpeg?auto=compress&cs=tinysrgb&w=900'),linear-gradient(160deg,#0d9488,#155e63);" role="img" aria-label="Large detached home with driveway"></div>
+        {% include 'partials/_illustrations.html' with name='house-coverage' %}
       </div>
     </div>
   </div>

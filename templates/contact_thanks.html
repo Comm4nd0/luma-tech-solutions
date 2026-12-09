@@ -9,13 +9,9 @@
     <span class="eyebrow"><span class="dot"></span>Got it</span>
     <h1>Thanks — we'll be in touch shortly.</h1>
     <p class="lede" style="margin-left:auto;margin-right:auto;">
-      Your enquiry has reached us. We aim to reply within one working day —
-      usually faster. Meanwhile, feel free to keep poking around.
+      Your enquiry has reached Marco{% if lead_receipt %}, and a confirmation email is on its way to you{% endif %}. He replies personally within one working day.
     </p>
-    <div class="cta-row" style="justify-content:center;">
-      <a href="{% url 'home' %}" class="btn btn-ghost">Back to homepage</a>
-      <a href="{% url 'portfolio' %}" class="btn btn-primary">See our work {% include 'partials/_icons.html' with name='arrow' %}</a>
-    </div>
   </div>
 </section>
+{% include 'partials/_thanks_next.html' %}
 {% endblock %}

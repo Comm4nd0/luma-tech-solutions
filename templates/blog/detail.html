@@ -56,9 +56,20 @@ would override the parent with an empty value.{% endcomment %}
 
   <section class="tight">
     <div class="container post-container">
+      {% comment %}The post body is split at a mid-article <h2> so the call
+      to action sits where the reader is most engaged. Short posts with no
+      safe split point get it at the end instead.{% endcomment %}
+      {% with parts=post.content|split_for_cta %}
       <div class="post-content">
-        {{ post.content|safe }}
+        {{ parts.0|safe }}
       </div>
+      {% include 'partials/_blog_cta.html' with pillar=post.pillar %}
+      {% if parts.1 %}
+      <div class="post-content">
+        {{ parts.1|safe }}
+      </div>
+      {% endif %}
+      {% endwith %}
 
       <footer class="post-footer">
         <div class="post-author">

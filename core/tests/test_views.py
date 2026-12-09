@@ -31,8 +31,10 @@ class ContactViewTests(TestCase):
         self.assertRedirects(resp, reverse("contact_thanks"))
         sub = ContactSubmission.objects.get()
         self.assertTrue(sub.notified)
-        self.assertEqual(len(mail.outbox), 1)
+        # The lead email to us, then the acknowledgement to the enquirer.
+        self.assertEqual(len(mail.outbox), 2)
         self.assertEqual(mail.outbox[0].reply_to, ["jo@example.com"])
+        self.assertEqual(mail.outbox[1].to, ["jo@example.com"])
 
     def test_honeypot_blocks(self):
         resp = self.client.post(reverse("contact"), {
@@ -65,8 +67,9 @@ class QuoteViewTests(TestCase):
         q = QuoteRequest.objects.get()
         self.assertEqual(q.budget, "5k_15k")
         self.assertEqual(q.postcode, "SL7 1AA")
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)
         self.assertIn("£5,000 – £15,000", mail.outbox[0].body)
+        self.assertEqual(mail.outbox[1].to, ["jo@example.com"])
 
     def test_requires_a_service(self):
         resp = self.client.post(reverse("quote"), {

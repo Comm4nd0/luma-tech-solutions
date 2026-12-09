@@ -42,7 +42,7 @@
       </div>
       <div class="row two">
         <div><label for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{% include 'partials/_field_errors.html' with field=form.email %}</div>
-        <div><label for="{{ form.phone.id_for_label }}">Phone <span class="muted">(optional)</span></label>{{ form.phone }}{% include 'partials/_field_errors.html' with field=form.phone %}</div>
+        <div><label for="{{ form.phone.id_for_label }}">Phone <span class="muted">(optional, for a faster reply)</span></label>{{ form.phone }}{% include 'partials/_field_errors.html' with field=form.phone %}</div>
       </div>
       <details class="form-details" {% if show_project_details %}open{% endif %}>
         <summary>Add property details, timing or budget (optional)</summary>
@@ -63,7 +63,9 @@
     <h3>1. A conversation with Marco</h3><p>We'll reply within one working day and clarify what you'd like to achieve.</p>
     <h3>2. The right visit</h3><p>A free quotation survey for an installation, or a separately priced diagnostic visit for an existing problem. Any fee is agreed before booking.</p>
     <h3>3. A clear price</h3><p>Equipment, cable runs and labour, with VAT clearly shown. You decide whether to go ahead.</p>
+    {% include 'partials/_testimonial.html' with t=form_testimonial %}
     <h3>Prefer to talk?</h3>
+    {% if SITE_BOOKING_URL %}<a href="{{ SITE_BOOKING_URL }}" target="_blank" rel="noopener" class="plausible-event-name=Book+Call+Click">Book a 15-minute call</a>{% endif %}
     {% if SITE_PHONE %}<a href="tel:{{ SITE_PHONE_E164 }}" class="plausible-event-name=Call+Click">Call Marco: {{ SITE_PHONE }}</a>{% endif %}
     {% if SITE_WHATSAPP_E164 %}<a href="https://wa.me/{{ SITE_WHATSAPP_E164|cut:'+' }}?text=Hi%2C%20I'd%20like%20help%20with%20my%20home..." target="_blank" rel="noopener" class="plausible-event-name=WhatsApp+Click">Message Marco on WhatsApp</a>{% endif %}
     <a href="mailto:{{ SITE_EMAIL }}">{{ SITE_EMAIL }}</a>

@@ -2,7 +2,7 @@
 {% block jsonld %}{{ block.super }}{% include 'partials/_service_schema.html' %}{% endblock %}
 {% block content %}
 <section class="service-hero"><div class="container service-hero-inner">
-  <div>{% include 'partials/_breadcrumbs.html' with crumbs=breadcrumbs %}<span class="eyebrow"><span class="dot"></span>Home CCTV with local recording</span><h1>CCTV installation, recorded at your property.</h1><p class="lede">See the driveway, entrances and garden from your phone. We plan camera positions on site, install the cabling and recorder, and show you how to find the footage you need.</p><a href="{% url 'quote' %}?service=security&amp;source=cctv-hero" class="btn btn-primary">Request a free survey</a></div>
+  <div>{% include 'partials/_breadcrumbs.html' with crumbs=breadcrumbs %}<span class="eyebrow"><span class="dot"></span>Home CCTV with local recording</span><h1>CCTV installation, recorded at your property.</h1><p class="lede">See the driveway, entrances and garden from your phone. We plan camera positions on site, install the cabling and recorder, and show you how to find the footage you need.</p>{% include 'partials/_hero_cta.html' with hero_service='security' hero_source='cctv-hero' %}</div>
   <div class="hero-illustration">{% include 'partials/_illustrations.html' with name='security' %}</div>
 </div></section>
 <section class="tight"><div class="container">{% include 'partials/_survey_offer.html' %}</div></section>

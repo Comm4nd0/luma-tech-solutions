@@ -5,12 +5,16 @@ Optional overrides via include with-args:
   cta_title, cta_copy, cta_primary, cta_primary_url,
   cta_secondary, cta_secondary_url, cta_source, cta_service
 
+A `testimonial` in the page context (service pages and case studies set one
+when a client's words match the page) is shown directly above the banner.
+
 `cta_primary_url` defaults to the enquiry page. Business and diagnostic
 journeys can supply their own primary action; installation journeys use
 the free-survey action and explain its scope alongside it.
 {% endcomment %}
 <section class="tight">
   <div class="container">
+    {% if testimonial %}{% include 'partials/_testimonial.html' with t=testimonial %}{% endif %}
     <div class="cta-banner fade-in">
       <div>
         <h2>{{ cta_title|default:"What would you like to work better?" }}</h2>
@@ -40,6 +44,7 @@ the free-survey action and explain its scope alongside it.
       <div class="actions">
         <a href="{% url cta_primary_url|default:'quote' %}?source={{ cta_source|default:'page-cta' }}{% if cta_service %}&amp;service={{ cta_service }}{% endif %}" class="btn btn-primary plausible-event-name=CTA+Banner+Quote">{{ cta_primary|default:"Request a free survey" }}</a>
         <a href="{% url cta_secondary_url|default:'contact' %}{% if cta_service %}?service={{ cta_service }}{% endif %}" class="btn btn-ghost btn-sm">{{ cta_secondary|default:"Or just send a message" }}</a>
+        {% if SITE_BOOKING_URL %}<a href="{{ SITE_BOOKING_URL }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm plausible-event-name=Book+Call+Click">Book a 15-minute call</a>{% endif %}
       </div>
     </div>
   </div>

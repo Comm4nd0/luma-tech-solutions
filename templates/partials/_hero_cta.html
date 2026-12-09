@@ -1,0 +1,10 @@
+{% comment %}
+Hero call-to-action pair: the page's enquiry action plus a direct call.
+
+Optional: hero_label, hero_url (URL name, default 'quote'), hero_service
+(preselects the service on the form), hero_source (attribution tag).
+{% endcomment %}
+<div class="row-actions mt-3">
+  <a href="{% url hero_url|default:'quote' %}?source={{ hero_source|default:'hero' }}{% if hero_service %}&amp;service={{ hero_service }}{% endif %}" class="btn btn-primary plausible-event-name=Hero+CTA+Click">{{ hero_label|default:"Request a free survey" }}</a>
+  {% if SITE_PHONE %}<a href="tel:{{ SITE_PHONE_E164 }}" class="btn btn-ghost plausible-event-name=Call+Click">{% include 'partials/_icons.html' with name='phone' %} Call Marco</a>{% endif %}
+</div>

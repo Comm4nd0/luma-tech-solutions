@@ -1,0 +1,11 @@
+{% comment %}
+One client testimonial. Pass `t` (a TESTIMONIALS entry); renders nothing
+without one, so pages with no matching testimonial simply skip it.
+{% endcomment %}
+{% if t %}
+<figure class="testimonial proof-quote">
+  <blockquote>{{ t.quote }}</blockquote>
+  <figcaption><cite><strong>{{ t.name }}</strong> {{ t.role }}</cite></figcaption>
+  {% if SITE_GOOGLE_BUSINESS_URL %}<p class="mt-2"><a href="{{ SITE_GOOGLE_BUSINESS_URL }}" target="_blank" rel="noopener" class="plausible-event-name=Google+Reviews+Read">Read our reviews on Google →</a></p>{% endif %}
+</figure>
+{% endif %}

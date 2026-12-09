@@ -9,14 +9,11 @@
     <span class="eyebrow"><span class="dot"></span>Quote request received</span>
     <h1>Thanks — Marco will be in touch shortly.</h1>
     <p class="lede" style="margin-left:auto;margin-right:auto;">
-      Your quote request has reached us. We aim to reply within one
-      working day to discuss the right next step. Installation quotation surveys
-      are free; any diagnostic visit is separately priced and agreed before booking.
+      Your request has reached Marco{% if lead_receipt %}, and a confirmation email is on its way to you{% endif %}. He replies personally within one working day to discuss the
+      right next step. Installation quotation surveys are free; any diagnostic
+      visit is separately priced and agreed before booking.
     </p>
-    <div class="cta-row" style="justify-content:center;">
-      <a href="{% url 'home' %}" class="btn btn-ghost">Back to homepage</a>
-      <a href="{% url 'portfolio' %}" class="btn btn-primary">See our work {% include 'partials/_icons.html' with name='arrow' %}</a>
-    </div>
   </div>
 </section>
+{% include 'partials/_thanks_next.html' %}
 {% endblock %}

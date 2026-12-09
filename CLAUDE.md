@@ -167,6 +167,12 @@ with one shared date is what teaches Google the field carries no information.
   minutes for contact and quote rows with `notified=False`, between 5 minutes
   and 7 days old. The enquiry admin warns about undelivered new enquiries. Job
   applications aren't retried; use the admin `notified` filter for those.
+- **Enquirers get a confirmation email.** `send_enquirer_confirmation` in
+  `core/views.py` acknowledges every contact and quote enquiry that isn't
+  flagged as suspected spam. It goes to an unverified address, so it echoes
+  nothing from the form except a validated first name (`_greeting_name`).
+  Don't add the message, postcode or anything else typed into the form: that
+  would let the site relay arbitrary text to a third party. It isn't retried.
 - **Blog HTML is sanitised with nh3** in `BlogPost.save()`
   (`core.models.sanitize_blog_html`). Tags/attributes outside the allowlist are
   stripped, so `{{ post.content|safe }}` is safe. Widen `ALLOWED_HTML_TAGS` /
@@ -335,6 +341,19 @@ Spam protection and analytics:
   `RECAPTCHA_MIN_SCORE` (default `0.5`) tune it.
 - `PLAUSIBLE_DOMAIN` — enables the Plausible analytics snippet when set;
   `PLAUSIBLE_SCRIPT_SRC` can point at a self-hosted instance.
+
+Conversion extras, all optional and hidden while empty:
+
+- `SITE_BOOKING_URL` — scheduling link. Adds "Book a 15-minute call" to the
+  CTA banners, the quote sidebar, the thanks pages and the confirmation email.
+- `SITE_GOOGLE_REVIEW_COUNT` — turns the trust strip's "5★ client reviews"
+  into "5★ from N Google reviews". Only set it while the average is 5.0.
+- `SITE_FOUNDER_PHOTO` — static path to a portrait of Marco.
+
+Client proof is data in `core/content.py`: each `TESTIMONIALS` entry lists the
+service pages (`services`) and case study (`case_slug`) it appears on, and a
+`HOME_SERVICES` entry may carry `typical_prices` rows for its service page.
+Publish only real reviews and real prices.
 
 Site identity (all have sensible defaults in settings):
 `SITE_EMAIL`, `SITE_PHONE`, `SITE_PHONE_E164`, `SITE_WHATSAPP_E164`,

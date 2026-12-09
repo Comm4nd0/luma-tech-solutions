@@ -8,8 +8,23 @@ from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 from django.urls import path, reverse
 from django.utils.html import format_html
+from django.utils.timesince import timesince
 
 from .models import BlogPost, ContactSubmission, JobApplication, QuoteRequest
+
+
+def reply_due_before(now=None):
+    """Enquiries created before this moment are past the one-working-day
+    reply promise made on every form. Weekends don't count, so a Friday
+    afternoon enquiry is due on Monday afternoon.
+    """
+    due = now or timezone.now()
+    remaining = 1
+    while remaining:
+        due -= timedelta(days=1)
+        if timezone.localtime(due).weekday() < 5:
+            remaining -= 1
+    return due
 
 
 class FollowUpFilter(admin.SimpleListFilter):
@@ -17,10 +32,12 @@ class FollowUpFilter(admin.SimpleListFilter):
     parameter_name = "follow_up"
 
     def lookups(self, request, model_admin):
-        return [("due", "Due today or overdue"), ("week", "Next seven days")]
+        return [("reply", "First reply overdue"), ("due", "Due today or overdue"), ("week", "Next seven days")]
 
     def queryset(self, request, queryset):
         today = timezone.localdate()
+        if self.value() == "reply":
+            return queryset.filter(stage="new", suspected_spam=False, created_at__lt=reply_due_before())
         if self.value() == "due":
             return queryset.filter(follow_up_on__lte=today).exclude(stage="lost")
         if self.value() == "week":
@@ -36,6 +53,16 @@ class EnquiryAdmin(admin.ModelAdmin):
     date_hierarchy = "created_at"
     workflow_fields = ("stage", "follow_up_on", "installed_on", "project_value", "direct_cost", "estimated_margin", "care_plan", "review_requested_on", "internal_notes")
     attribution_fields = ("source", "referral", "utm_source", "utm_medium", "utm_campaign")
+
+    @admin.display(description="First reply")
+    def reply_status(self, obj):
+        """Stage "new" means nobody has replied yet; flag it once the
+        one-working-day promise has passed."""
+        if obj.stage != "new" or obj.suspected_spam:
+            return "—"
+        if obj.created_at < reply_due_before():
+            return format_html('<strong style="color:#b91c1c;">Overdue — {} ago</strong>', timesince(obj.created_at))
+        return "Waiting — within a working day"
 
     def save_model(self, request, obj, form, change):
         if obj.stage == "installed" and (not change or "stage" in form.changed_data):
@@ -80,6 +107,9 @@ class EnquiryAdmin(admin.ModelAdmin):
             row["service_label"] = row[service_field]
         totals["possible_spam"] = changelist_qs.filter(suspected_spam=True).count()
         response.context_data["lead_summary"] = totals
+        response.context_data["reply_overdue"] = self.model.objects.filter(
+            stage="new", suspected_spam=False, created_at__lt=reply_due_before(),
+        ).count()
         response.context_data["undelivered_enquiries"] = self.model.objects.filter(
             notified=False, stage="new",
         ).count()
@@ -88,7 +118,7 @@ class EnquiryAdmin(admin.ModelAdmin):
 
 @admin.register(ContactSubmission)
 class ContactSubmissionAdmin(EnquiryAdmin):
-    list_display = ("name", "service", "stage", "follow_up_on", "source", "referral", "care_plan", "created_at", "notified", "suspected_spam")
+    list_display = ("name", "service", "stage", "reply_status", "follow_up_on", "source", "referral", "care_plan", "created_at", "notified", "suspected_spam")
     list_filter = (FollowUpFilter, "suspected_spam", "stage", "service", "source", "utm_source", "care_plan", "notified", "created_at")
     search_fields = ("name", "email", "phone", "message", "source", "referral", "internal_notes")
     fieldsets = (
@@ -115,7 +145,7 @@ class QuoteServiceFilter(admin.SimpleListFilter):
 
 @admin.register(QuoteRequest)
 class QuoteRequestAdmin(EnquiryAdmin):
-    list_display = ("name", "postcode", "services_display", "stage", "follow_up_on", "source", "care_plan", "created_at", "notified", "suspected_spam")
+    list_display = ("name", "postcode", "services_display", "stage", "reply_status", "follow_up_on", "source", "care_plan", "created_at", "notified", "suspected_spam")
     list_filter = (FollowUpFilter, "suspected_spam", QuoteServiceFilter, "stage", "property_type", "source", "utm_source", "care_plan", "notified", "created_at")
     search_fields = ("name", "email", "phone", "postcode", "notes", "source", "referral", "internal_notes")
     fieldsets = (

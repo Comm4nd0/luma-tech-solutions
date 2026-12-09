@@ -2238,6 +2238,12 @@ footer.site-footer {
 .homeowner-review { border-left: 3px solid var(--link); padding-left: 1.5rem; }
 .homeowner-review h2 { font-size: 1.15rem; }
 .homeowner-review blockquote { font-size: 1.2rem; }
+/* Client proof beside forms and above CTA banners; in-article blog CTA. */
+.proof-quote { margin: 0 0 1.5rem; padding-left: 1.5rem; border-left: 3px solid var(--link); max-width: 46rem; }
+.contact-info .proof-quote { margin-bottom: 2rem; }
+.post-cta { margin: 2rem 0; padding: 1.5rem; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg-2); }
+.post-cta h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
+.post-cta p { color: var(--muted); margin: 0 0 1rem; }
 .aftercare-note { border-top: 1px solid var(--border-strong); padding-top: 1.5rem; margin-top: 1.5rem; }
 .coverage-note h2 { font-size: 1.4rem; }
 .portfolio-jumps { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; margin-top: 1.5rem; }

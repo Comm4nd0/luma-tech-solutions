@@ -1,0 +1,12 @@
+{% comment %}
+In-article call to action, matched to the post's pillar. `pillar` is the
+BlogPost pillar key; "general" posts get the unspecific wording.
+{% endcomment %}
+<aside class="post-cta" aria-label="Get help with this">
+  <h2>{% if pillar == 'networking' %}Wi-Fi not reaching where you need it?{% elif pillar == 'security' %}Thinking about cameras for your own property?{% elif pillar == 'automation' %}Smart-home kit not doing what it should?{% elif pillar == 'development' %}Need a website or app built properly?{% elif pillar == 'support' %}Want someone who knows your setup on call?{% else %}Want this sorted at your property?{% endif %}</h2>
+  <p>{% if pillar == 'development' or pillar == 'support' %}Tell Marco what you need. He replies personally within one working day.{% else %}Marco surveys the property, then gives you a fixed written price. Installation quotation surveys are free.{% endif %}</p>
+  <div class="row-actions">
+    <a href="{% url 'quote' %}?source=blog-inline{% if pillar and pillar != 'general' %}&amp;service={{ pillar }}{% endif %}" class="btn btn-primary btn-sm plausible-event-name=Blog+Inline+CTA">{% if pillar == 'development' or pillar == 'support' %}Tell us what you need{% else %}Request a free survey{% endif %}</a>
+    {% if SITE_PHONE %}<a href="tel:{{ SITE_PHONE_E164 }}" class="btn btn-ghost btn-sm plausible-event-name=Call+Click">{% include 'partials/_icons.html' with name='phone' %} Call Marco</a>{% endif %}
+  </div>
+</aside>

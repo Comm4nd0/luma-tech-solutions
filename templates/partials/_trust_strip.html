@@ -6,7 +6,7 @@ Every claim here is made elsewhere on the site — keep it that way.
   <li class="stars">
     <a href="{{ SITE_GOOGLE_BUSINESS_URL }}" target="_blank" rel="noopener" class="plausible-event-name=Google+Review+Click" aria-label="Read our reviews on Google">
       {% include 'partials/_icons.html' with name='star' %}
-      <span>5★ client reviews</span>
+      <span>{% if SITE_GOOGLE_REVIEW_COUNT %}5★ from {{ SITE_GOOGLE_REVIEW_COUNT }} Google reviews{% else %}5★ client reviews{% endif %}</span>
     </a>
   </li>
   <li>{% include 'partials/_icons.html' with name='shield' %} Veteran-owned</li>

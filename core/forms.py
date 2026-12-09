@@ -79,7 +79,7 @@ class ContactForm(AccessibleErrorsMixin, forms.ModelForm):
                 attrs={"placeholder": "you@example.com", "autocomplete": "email", "spellcheck": "false", "autocapitalize": "none"}
             ),
             "phone": forms.TextInput(
-                attrs={"placeholder": "Optional", "autocomplete": "tel", "type": "tel", "inputmode": "tel"}
+                attrs={"placeholder": "07…", "autocomplete": "tel", "type": "tel", "inputmode": "tel"}
             ),
             "audience": forms.RadioSelect,
             "message": forms.Textarea(
@@ -247,7 +247,7 @@ class QuoteRequestForm(AccessibleErrorsMixin, forms.ModelForm):
                 attrs={"placeholder": "you@example.com", "autocomplete": "email", "spellcheck": "false", "autocapitalize": "none"}
             ),
             "phone": forms.TextInput(
-                attrs={"placeholder": "07… (optional)", "autocomplete": "tel", "type": "tel", "inputmode": "tel"}
+                attrs={"placeholder": "07…", "autocomplete": "tel", "type": "tel", "inputmode": "tel"}
             ),
             "postcode": forms.TextInput(
                 attrs={

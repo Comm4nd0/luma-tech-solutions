@@ -289,6 +289,10 @@ SITE_GOOGLE_BUSINESS_URL = os.environ.get(
 SITE_GOOGLE_REVIEW_URL = os.environ.get(
     "SITE_GOOGLE_REVIEW_URL", "https://g.page/r/CVzZIQHfjwivEAI/review"
 )
+# Number of Google reviews, shown as "5★ from N Google reviews" in the trust
+# strip. Empty keeps the plain "5★ client reviews" wording. Only set it while
+# the profile's average really is 5.0, and update it as reviews arrive.
+SITE_GOOGLE_REVIEW_COUNT = os.environ.get("SITE_GOOGLE_REVIEW_COUNT", "")
 # Optional self-hosted portrait. Leave empty until Marco supplies a photograph.
 SITE_FOUNDER_PHOTO = os.environ.get("SITE_FOUNDER_PHOTO", "")
 
@@ -345,8 +349,9 @@ SITE_STATIC_LASTMOD = "2026-07-04"
 # LinkedIn profile URL. When set, appears in the footer and in the
 # Organization sameAs schema. Empty hides it.
 SITE_LINKEDIN = os.environ.get("SITE_LINKEDIN", "")
-# Scheduling link (e.g. Calendly) for "book a call" CTAs aimed at
-# commercial buyers. Empty falls back to the phone number.
+# Scheduling link (e.g. Calendly) for the "book a call" CTAs on the quote
+# page, CTA banners, thanks pages and the enquiry confirmation email. Empty
+# hides them (the construction hero falls back to the phone number).
 SITE_BOOKING_URL = os.environ.get("SITE_BOOKING_URL", "")
 
 # --- WhatsApp click-to-chat ---

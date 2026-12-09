@@ -38,6 +38,10 @@
             differently? We're happy to walk any prospective client through
             this project on a call.
           </p>
+          <div class="row-actions mt-3">
+            <a href="{% url 'contact' %}?source=case-{{ case.slug }}-ask" class="btn btn-ghost btn-sm">Ask about this project</a>
+            {% if SITE_PHONE %}<a href="tel:{{ SITE_PHONE_E164 }}" class="btn btn-ghost btn-sm plausible-event-name=Call+Click">{% include 'partials/_icons.html' with name='phone' %} Call Marco</a>{% endif %}
+          </div>
         {% endif %}
       </div>
 
@@ -51,7 +55,7 @@
         {% if case.live_url %}
         <p class="mt-3"><a href="{{ case.live_url }}" rel="noopener" target="_blank">Visit the live site ↗</a></p>
         {% endif %}
-        <a href="{% url 'quote' %}?source=case-{{ case.slug }}" class="btn btn-primary btn-sm" style="margin-top:1rem;">Quote a similar project</a>
+        <a href="{% url 'quote' %}?source=case-{{ case.slug }}&amp;service={{ case.quote_service|default:case.illustration }}" class="btn btn-primary btn-sm" style="margin-top:1rem;">Quote a similar project</a>
       </aside>
     </div>
   </div>
@@ -79,5 +83,5 @@
 </section>
 {% endif %}
 
-{% include 'partials/_cta_banner.html' with cta_title='Got a similar project?' cta_copy='Tell us what you are trying to achieve and we will tell you exactly how we would approach it — fixed price, on one page.' cta_source='case-study-bottom' cta_primary='Discuss your project' %}
+{% include 'partials/_cta_banner.html' with cta_title='Got a similar project?' cta_copy='Tell us what you are trying to achieve and we will tell you exactly how we would approach it — fixed price, on one page.' cta_source='case-study-bottom' cta_primary='Discuss your project' cta_service=case.quote_service|default:case.illustration %}
 {% endblock %}

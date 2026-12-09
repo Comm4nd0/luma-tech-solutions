@@ -36,3 +36,40 @@ def pillar_photo(pillar, width=1200):
     """
     path = _PILLAR_PHOTOS.get((pillar or "").lower(), _PILLAR_PHOTOS["general"])
     return static(path)
+
+
+# Containers a split must not land inside: cutting between an opening tag and
+# its close would leave both halves of the article with unbalanced markup.
+_CONTAINER_TAGS = ("div", "section", "blockquote", "ul", "ol", "table", "figure", "details", "pre")
+
+
+def _balanced(html):
+    lowered = html.lower()
+    return all(
+        lowered.count(f"<{tag}") == lowered.count(f"</{tag}>")
+        for tag in _CONTAINER_TAGS
+    )
+
+
+@register.filter
+def split_for_cta(html):
+    """Split sanitised post HTML in two at the top-level <h2> nearest the middle.
+
+    Returns ``[before, after]``. ``after`` is empty when the post has no <h2>
+    that is safe to split at, in which case the caller puts its call to action
+    after the whole article. The first <h2> is never used: a CTA above the
+    opening section would interrupt the introduction.
+    """
+    html = html or ""
+    lowered = html.lower()
+    positions = []
+    start = lowered.find("<h2")
+    while start != -1:
+        positions.append(start)
+        start = lowered.find("<h2", start + 3)
+    candidates = [p for p in positions[1:] if _balanced(html[:p])]
+    if not candidates:
+        return [html, ""]
+    middle = len(html) / 2
+    cut = min(candidates, key=lambda p: abs(p - middle))
+    return [html[:cut], html[cut:]]

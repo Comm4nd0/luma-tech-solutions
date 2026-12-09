@@ -2,7 +2,7 @@
 {% block jsonld %}{{ block.super }}{% include 'partials/_service_schema.html' %}{% endblock %}
 {% block content %}
 <section class="service-hero"><div class="container service-hero-inner">
-  <div>{% include 'partials/_breadcrumbs.html' with crumbs=breadcrumbs %}<span class="eyebrow"><span class="dot"></span>UniFi, designed around your home</span><h1>Wi-Fi &amp; Networking, done right.</h1><p class="lede">Reliable connections where you work, relax and spend time. We survey your property, plan the access points and cable routes, then install and support the network.</p><a href="{% url 'quote' %}?service=networking&amp;source=networking-hero" class="btn btn-primary">Request a free survey</a></div>
+  <div>{% include 'partials/_breadcrumbs.html' with crumbs=breadcrumbs %}<span class="eyebrow"><span class="dot"></span>UniFi, designed around your home</span><h1>Wi-Fi &amp; Networking, done right.</h1><p class="lede">Reliable connections where you work, relax and spend time. We survey your property, plan the access points and cable routes, then install and support the network.</p>{% include 'partials/_hero_cta.html' with hero_service='networking' hero_source='networking-hero' %}</div>
   <div class="hero-illustration">{% include 'partials/_illustrations.html' with name='networking' %}</div>
 </div></section>
 <section class="tight"><div class="container">{% include 'partials/_survey_offer.html' %}</div></section>
