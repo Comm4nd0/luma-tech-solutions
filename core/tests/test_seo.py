@@ -3,7 +3,7 @@
 import json
 
 from django.conf import settings
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -27,6 +27,70 @@ class RobotsTests(TestCase):
                 resp = self.client.get(reverse(name))
                 self.assertContains(resp, 'content="index, follow"')
                 self.assertNotContains(resp, "noindex")
+
+
+@override_settings(ALLOWED_HOSTS=["testserver", "www.testserver"])
+class CanonicalHostTests(TestCase):
+    """www.* must 301 to the apex, not serve a second copy of every page."""
+
+    def test_www_redirects_permanently_to_apex(self):
+        resp = self.client.get("/services/", HTTP_HOST="www.testserver")
+        self.assertEqual(resp.status_code, 301)
+        self.assertEqual(resp["Location"], "http://testserver/services/")
+
+    def test_head_is_redirected_too(self):
+        resp = self.client.head("/services/", HTTP_HOST="www.testserver")
+        self.assertEqual(resp.status_code, 301)
+
+    def test_query_string_survives_the_redirect(self):
+        # Dropping ?page=2 here would send every paginated www URL to /blog/.
+        resp = self.client.get("/blog/?page=2", HTTP_HOST="www.testserver")
+        self.assertEqual(resp["Location"], "http://testserver/blog/?page=2")
+
+    def test_https_is_preserved(self):
+        # Redirecting to http:// would add a second hop via Caddy's TLS
+        # redirect.
+        resp = self.client.get("/", HTTP_HOST="www.testserver", secure=True)
+        self.assertEqual(resp["Location"], "https://testserver/")
+
+    def test_forwarded_host_and_proto_from_the_proxy_are_honoured(self):
+        # Production shape: Caddy passes the public host and scheme in
+        # X-Forwarded-* and gunicorn itself sees plain http.
+        resp = self.client.get(
+            "/services/",
+            HTTP_X_FORWARDED_HOST="www.testserver",
+            HTTP_X_FORWARDED_PROTO="https",
+        )
+        self.assertEqual(resp.status_code, 301)
+        self.assertEqual(resp["Location"], "https://testserver/services/")
+
+    def test_apex_is_served_directly(self):
+        resp = self.client.get(reverse("home"))
+        self.assertEqual(resp.status_code, 200)
+
+    def test_one_hop_only_for_slashless_www_urls(self):
+        # Running after CommonMiddleware would cost www + APPEND_SLASH two
+        # hops on the www host before reaching the apex.
+        resp = self.client.get("/services", HTTP_HOST="www.testserver")
+        self.assertEqual(resp.status_code, 301)
+        self.assertEqual(resp["Location"], "http://testserver/services")
+
+    def test_static_files_redirect_too(self):
+        resp = self.client.get("/static/css/site.css", HTTP_HOST="www.testserver")
+        self.assertEqual(resp.status_code, 301)
+        self.assertEqual(resp["Location"], "http://testserver/static/css/site.css")
+
+    def test_posts_are_not_redirected(self):
+        # A 301 turns a POST into a GET: a form sent from a www page that was
+        # already open would lose the enquiry. An empty POST re-renders the
+        # form with errors, which is a 200 from the view, not a redirect.
+        resp = self.client.post(reverse("contact"), {}, HTTP_HOST="www.testserver")
+        self.assertEqual(resp.status_code, 200)
+
+    @override_settings(REDIRECT_WWW_TO_APEX=False)
+    def test_can_be_switched_off(self):
+        resp = self.client.get("/", HTTP_HOST="www.testserver")
+        self.assertEqual(resp.status_code, 200)
 
 
 class CanonicalTests(TestCase):

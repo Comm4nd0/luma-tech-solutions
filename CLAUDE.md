@@ -253,6 +253,14 @@ lumatechsolutions.co.uk, www.lumatechsolutions.co.uk {
 }
 ```
 
+Caddy proxies both hostnames; **the `www` → apex 301 is done by Django**
+(`core.middleware.CanonicalHostMiddleware`), so it ships with a normal deploy
+and no Caddyfile change is needed. It redirects GET and HEAD only, so a form
+posted from an already-open `www` page isn't lost. `DJANGO_REDIRECT_WWW=0`
+switches it off. Keep `www` in `DJANGO_ALLOWED_HOSTS` and
+`DJANGO_CSRF_TRUSTED_ORIGINS`: Django answers a host it doesn't allow with a
+400 before the middleware can redirect it.
+
 Reload after editing:
 
 ```sh

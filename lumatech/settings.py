@@ -53,6 +53,12 @@ CSRF_TRUSTED_ORIGINS = [
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True
 
+# 301 www.* to the bare domain (core.middleware.CanonicalHostMiddleware).
+# Both hostnames reach this app, so without it every page is served twice.
+# The www host must stay in ALLOWED_HOSTS: a host Django rejects gets a 400
+# before the middleware can redirect it.
+REDIRECT_WWW_TO_APEX = os.environ.get("DJANGO_REDIRECT_WWW", "1") == "1"
+
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
@@ -67,6 +73,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Before WhiteNoise and CommonMiddleware so a www request is answered with
+    # exactly one 301, whatever it asked for.
+    "core.middleware.CanonicalHostMiddleware",
     # WhiteNoise ahead of the CSP middleware: it short-circuits static-file
     # requests, so every image/CSS/JS response was otherwise generating a
     # CSPRNG nonce and rebuilding the policy string for a response that

@@ -1,4 +1,4 @@
-"""Content Security Policy middleware.
+"""Request/response middleware: canonical host, then Content Security Policy.
 
 A nonce-based CSP is the defense-in-depth backstop behind nh3 sanitisation of
 blog content: even if unsanitised HTML reached a page, an injected
@@ -18,6 +18,46 @@ from __future__ import annotations
 import secrets
 
 from django.conf import settings
+from django.http import HttpResponsePermanentRedirect
+
+
+class CanonicalHostMiddleware:
+    """301 ``www.example.com`` to ``example.com``.
+
+    Caddy proxies both hostnames to this app, so without this every page is
+    served twice with a 200. Google folds the pair using our
+    ``<link rel="canonical">`` (which always points at ``SITE_URL``) and files
+    the www copy under "Alternative page with proper canonical tag": nothing
+    is lost, but every www URL is crawled and then discarded.
+
+    Runs ahead of WhiteNoise so static-file URLs redirect too, and ahead of
+    CommonMiddleware so a www request for a slash-less path makes one hop here
+    rather than two.
+
+    Only GET and HEAD are redirected. A 301 turns a POST into a GET, so
+    redirecting a form submitted from a www page that was already open would
+    throw the enquiry away; it is handled where it lands instead, and the
+    thanks page it then redirects to is brought back to the apex.
+
+    Set ``DJANGO_REDIRECT_WWW=0`` to switch it off.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if (
+            getattr(settings, "REDIRECT_WWW_TO_APEX", True)
+            and request.method in ("GET", "HEAD")
+        ):
+            # get_host() is validated against ALLOWED_HOSTS, so the host
+            # echoed into Location can't be attacker-controlled.
+            host = request.get_host()
+            if host.lower().startswith("www."):
+                return HttpResponsePermanentRedirect(
+                    f"{request.scheme}://{host[4:]}{request.get_full_path()}"
+                )
+        return self.get_response(request)
 
 
 def _build_policy(nonce: str) -> str:
